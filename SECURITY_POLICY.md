@@ -88,9 +88,10 @@ original hardware module.
 **Known limitations, not vulnerabilities** (see `docs/SECURITY.md` for the
 full list): permanent data loss if the TPM fails or the machine is lost,
 single-machine-only design, no cross-device portability, no key rotation,
-fixed Argon2id parameters, no forward secrecy after password compromise, and
-~128-bit post-quantum margin for AES-256. These are deliberate design
-trade-offs.
+fixed Argon2id parameters, no forward secrecy after password compromise,
+~128-bit post-quantum margin for AES-256 (no RSA in the data path), and the
+reduced (~64-bit Grover) quantum margin of the TPM's 128-bit symmetric parent.
+These are deliberate design trade-offs.
 
 **Partially supported platforms:** the Windows TBS backend
 (`src/gun101tpm/backends/windows.py`) currently *emulates* seal/unseal with a

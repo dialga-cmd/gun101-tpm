@@ -57,7 +57,9 @@ https://github.com/dialga-cmd/gun101-tpm/blob/main/docs/DESIGN.md
 ## Residual risks
 
 TPM loss causes permanent data loss, the Windows backend is not yet genuine
-hardware sealing, there is no forward secrecy, and the design is not
-post-quantum. These are documented limitations rather than hidden assumptions.
+hardware sealing, there is no forward secrecy, and the 128-bit symmetric TPM
+parent leaves a reduced (~64-bit Grover) quantum margin despite AES-256-GCM
+file encryption and no RSA in the data path. These are documented limitations
+rather than hidden assumptions.
 
 https://github.com/dialga-cmd/gun101-tpm/blob/main/docs/SECURITY.md

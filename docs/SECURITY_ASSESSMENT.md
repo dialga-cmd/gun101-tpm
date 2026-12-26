@@ -40,5 +40,7 @@ objects, release artifacts, and CI credentials.
 
 TPM failure can cause permanent data loss, password compromise affects files
 encrypted with that password, Windows sealing is currently emulated, and the
-project does not provide forward secrecy or post-quantum protection. These
-limitations are documented in the security and threat models.
+project does not provide forward secrecy; no RSA protects file data (AES-256-GCM
+plus a symmetric TPM parent), though the TPM's 128-bit parent offers a reduced
+quantum margin. These limitations are documented in the security and threat
+models.

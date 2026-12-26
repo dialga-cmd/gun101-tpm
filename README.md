@@ -45,12 +45,19 @@ password theft, key exfiltration, and offline decryption on attacker-owned hardw
 - **Two-layer protection**: Requires both the password-derived key and the TPM seal.
 - **No recovery**: If your machine's TPM fails or you lose the machine, **you cannot recover your files**.
   Do not use this mode for files that require portability or long-term archival without backup.
-- **Not quantum-resistant**: AES-256 provides ~128-bit post-quantum security; TPM sealing varies by vendor.
+- **Post-quantum posture (no RSA in the data path)**: file contents use AES-256-GCM
+  (or ChaCha20-Poly1305) under a random DEK, sealed under a symmetric AES-128-CFB
+  TPM parent with Argon2id-derived auth — no RSA key encapsulation for Shor's
+  algorithm to break, and AES-256 retains ~128-bit security against Grover's.
+  Residual quantum caveats: the TPM's 128-bit symmetric parent (~64-bit Grover
+  margin), vendor-dependent TPM sealing, and the RSA-2048 Endorsement Key used
+  **only** for device fingerprints (`check-tpm`), never to protect files.
+  See [`docs/SECURITY.md`](docs/SECURITY.md).
 - **TPM 2.0 chip and proper drivers are required.**
 
 1. A random data encryption key (DEK) is generated for each file.
-2. The DEK is encrypted with a Key Encryption Key (KEK) derived from your password via Argon2id.
-3. The encrypted DEK is sealed to the TPM using a symmetric key bound to the TPM.
+2. A Key Encryption Key (KEK) is derived from your password via Argon2id and presented as the TPM sealed object's auth value.
+3. The DEK is sealed to the TPM using a symmetric parent key bound to the TPM.
 4. The file itself is encrypted with the DEK using AES-256-GCM.
 5. The DEK is sealed to the TPM. The encrypted container contains no TPM fingerprint or other
   encrypting-device identifier; during decryption, the TPM itself must successfully unseal the DEK.
@@ -97,7 +104,7 @@ gun101tpm decrypt secret.pdf.gun101
 | Mode          | Key Binding              | Portability | Use Case                                  |
 |---------------|--------------------------|-------------|-------------------------------------------|
 | GUN-101       | Password only            | High        | General purpose, cross-device             |
-| GUN-101-GKP   | Password + GPG key       | Medium      | Shared environments with key distribution |
+| GUN-101-GKP   | Post-quantum ML-KEM-1024 (FIPS 203) + AES-256-GCM, passwordless | High | Share a public `GUN101GKP-v3-` Identity Token; no password or shared secret |
 | GUN-101-TPM   | Password + TPM 2.0 seal  | None        | Maximum security on a single trusted device |
 
 ## Documentation
